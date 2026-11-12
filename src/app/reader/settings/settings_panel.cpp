@@ -1046,6 +1046,8 @@ SettingsPanel::SettingsPanel(QWidget *parent, const SettingsPanelInputs &inputs)
             check(systemPage, "rrHideOpeningCover", strings::get("settings.opening_cover"),
                   strings::get("settings.opening_cover_description"));
     systemRows->addWidget(openingCoverOption);
+    section(systemPage, systemRows, "rrSystemEngineSection",
+            strings::get("settings.section_engine"));
     renderingButton = ui::makeCaptionButton(systemPage, systemRows, "rrRendering",
                                             strings::get("settings.rendering"), [] { });
     renderingButton->setDescription(strings::get("settings.rendering_summary"));

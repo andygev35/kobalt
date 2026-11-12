@@ -302,16 +302,16 @@ ChapterGraph::ChapterGraph(QWidget *parent) : Panel(parent, Qt::BottomEdge)
 }
 
 void ChapterGraph::setProgress(const QString &title, int chapterPage, int chapterPages,
-                               int nextChapterPages, int page, int pages)
+                               int nextChapterPages, int page, int pages, double bookFraction)
 {
     if (this->title == title && progress.chapterPage == chapterPage
         && progress.chapterPages == chapterPages && progress.nextChapterPages == nextChapterPages
-        && progress.page == page && progress.pages == pages
+        && progress.page == page && progress.pages == pages && progress.bookFraction == bookFraction
         && progressWeight == ui::interfaceWeight())
         return;
     this->title = title;
     progressWeight = ui::interfaceWeight();
-    progress = { chapterPage, chapterPages, nextChapterPages, page, pages };
+    progress = { chapterPage, chapterPages, nextChapterPages, page, pages, bookFraction };
     chapterTitle->setAccessibleName(strings::get("chapter_graph.current_chapter").arg(title));
     this->chapterPage->setText(chapterPages > 0 ? strings::get("stats.page_of")
                                                           .arg(qBound(1, chapterPage, chapterPages))
@@ -362,7 +362,8 @@ void ChapterGraph::refreshCells()
 {
     const auto &p = progress;
     const int chapterValue = pageProgressPercent(qMax(1, p.chapterPage) - 1, p.chapterPages);
-    const int bookValue = pageProgressPercent(p.page, p.pages);
+    const int bookValue = p.bookFraction >= 0 ? qBound(0, int(p.bookFraction * 100), 100)
+                                              : pageProgressPercent(p.page, p.pages);
     const int left = qMax(0, p.chapterPages - p.chapterPage + 1),
               remaining = qMax(0, p.pages - p.page);
     const auto pagesLeft = [](int count) {
@@ -390,7 +391,8 @@ void ChapterGraph::refreshCells()
             ? strings::get("stats.words")
                       .arg(QLocale(QLocale::English, QLocale::UnitedStates).toString(words))
             : QString();
-    bookCell->set(QString::number(remaining), pagesLeft(remaining), bookDetail,
+    bookCell->set(p.pages > 0 ? QString::number(remaining) : QString(),
+                  p.pages > 0 ? pagesLeft(remaining) : QString(), bookDetail,
                   strings::get("common.percent").arg(bookValue),
                   bookTime >= 0 ? duration(bookTime, true) : QString());
     bookCell->percent->setAccessibleName(
