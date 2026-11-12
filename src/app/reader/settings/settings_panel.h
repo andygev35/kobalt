@@ -90,6 +90,8 @@ public:
     void showTimeRemainingFormats(const QString &current,
                                   std::function<void(const QString &)> chosen);
     static QString timeRemainingFormatLabel(const QString &format);
+    void showRenderingModes(const QString &current, std::function<void(const QString &)> chosen);
+    static QString renderingModeLabel(const QString &mode);
     void showColumnSpacingChoices(int current, std::function<void(int)> chosen);
     static QString columnSpacingLabel(int percent);
     enum class AdvancedText {
@@ -174,6 +176,7 @@ public:
     ui::CaptionButton *dictionaryFontButton = nullptr, *dictionaryFontSizeButton = nullptr;
     ui::DescribedOption *landscapeColumnsOption = nullptr;
     ui::CaptionButton *columnSpacingButton = nullptr, *timeRemainingFormatButton = nullptr;
+    ui::CaptionButton *renderingButton = nullptr;
     ui::CaptionButton *verticalSpacingButton = nullptr;
     ui::CaptionButton *wordSpacingButton = nullptr, *trackingButton = nullptr,
                       *hangingPunctuationButton = nullptr, *widowsOrphansButton = nullptr;

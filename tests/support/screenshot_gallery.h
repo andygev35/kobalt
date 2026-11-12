@@ -362,6 +362,7 @@ inline const QMap<QString, QString> &screenshotTitles()
         { "sleep-settings", "Sleep screen settings" },
         { "sleep-greeting", "Night greeting" },
         { "settings-time-remaining-format", "Time remaining format" },
+        { "settings-rendering", "Rendering" },
         { "stats", "Reading statistics" },
         { "stats-lengths", "Unequal chapter lengths" },
         { "stats-book-paged-first", "War and Peace: wide bars, first page" },
