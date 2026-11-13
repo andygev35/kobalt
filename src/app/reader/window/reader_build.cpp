@@ -1712,7 +1712,7 @@ void Reader::buildSettings()
         settingsDictionaryFontSize = 100;
         settingsHeaderFooterWeight = 2;
         settingsTimeRemainingFormat = "detailed";
-        settingsRenderingMode = renderingMode::value(renderingMode::Mode::Fast);
+        settingsRenderingMode = renderingMode::value(renderingMode::Mode::Hybrid);
         hideTabLabelsOption->setChecked(false);
         zenModeOption->setChecked(false);
         if (wifiPowerSaverOption)
