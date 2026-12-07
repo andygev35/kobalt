@@ -452,14 +452,6 @@ private:
         QCoreApplication::quit();
     }
 
-    void exitReader()
-    {
-        closing = true;
-        android::setPageButtonsAvailable(false);
-        android::activity("exitReader");
-        QCoreApplication::quit();
-    }
-
     void recordProgress()
     {
         if (openedKey.isEmpty())
