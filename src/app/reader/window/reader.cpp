@@ -153,6 +153,11 @@ void Reader::checkpoint()
         book->drainReadingSave([](NativeActivityResult) { });
     }
     const bool saved = save(true);
+    if (saved && services.observeBookProgress && session->pages() > 0
+        && !book->sourceKey().isEmpty()) {
+        services.observeBookProgress(book->sourceKey(), session->page(), session->pages(),
+                                     pageProgressFraction(session->page(), session->pages()));
+    }
     if (saved && services.deferKosync && services.suspended()) {
         if (!book->usesNativeCloudSync() && kosyncAutomatic() && kosyncClient->signedIn()
             && !book->pendingProgress() && !book->deviceTransition() && !session->busy()

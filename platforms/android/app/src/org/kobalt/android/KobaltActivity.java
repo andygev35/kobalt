@@ -78,6 +78,8 @@ public class KobaltActivity extends QtActivity {
     private int surfaceWidth, surfaceHeight;
     private int surfaceLeft, surfaceTop, surfaceRight, surfaceBottom, surfaceCorner;
     private native void openBook(String path, long request, long generation);
+    // True once a book was requested, by a VIEW intent or the picker.
+    private volatile boolean bookRequested;
 
     // Qt checks the generation again when its queued open reaches the reader.
     public boolean currentBookRequest(long generation) { return picker.current(generation); }
@@ -357,7 +359,30 @@ public class KobaltActivity extends QtActivity {
             if (isFinishing() || isDestroyed()) return;
             showStartup();
             picker.markReady();
+            // Kobalt is a reader, not a library: without a book, offer to open one.
+            if (!bookRequested) showStartMenu();
         });
+    }
+    // Opened from the launcher without a book: open one, or set the resource
+    // folders. Cancelling leaves the app. Books reach Kobalt through Open with.
+    private void showStartMenu() {
+        String[] names = { "Dictionaries", "Fonts", "Custom icons" };
+        String[] items = new String[names.length + 1];
+        items[0] = "Open a book…";
+        for (int kind = 0; kind < names.length; kind++) {
+            String label = resourceFolderLabel(kind);
+            items[kind + 1] = names[kind] + ": " + (label.isEmpty() ? "not set" : label);
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Kobalt")
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) chooseBook(); else chooseResourceFolder(which - 1, false);
+                })
+                .setOnCancelListener(dialog -> finishAndRemoveTask())
+                .show();
+    }
+    public void showError(String message) {
+        runOnUiThread(() -> { toast(message); finishAndRemoveTask(); });
     }
     public void chooseBook() {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -446,7 +471,15 @@ public class KobaltActivity extends QtActivity {
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
         if (code == ApkUpdate.ALLOW_INSTALL) updates.install(false);
-        if (code == PICK_BOOK && result == RESULT_OK && data != null) importBook(data.getData());
+        if (code >= PICK_RESOURCE_FOLDER && code < PICK_RESOURCE_FOLDER + UserFolders.KINDS.length
+                && !bookRequested && !isFinishing()) {
+            // Handled below; show the menu again once the grant is stored.
+            new android.os.Handler(getMainLooper()).post(this::showStartMenu);
+        }
+        if (code == PICK_BOOK) {
+            if (result == RESULT_OK && data != null) importBook(data.getData());
+            else finishAndRemoveTask();
+        }
         if (code >= PICK_RESOURCE_FOLDER && code < PICK_RESOURCE_FOLDER + UserFolders.KINDS.length
                 && result == RESULT_OK && data != null && data.getData() != null) {
             Uri tree = data.getData();
@@ -642,8 +675,10 @@ public class KobaltActivity extends QtActivity {
     private void importBook(Uri uri) {
         if (uri == null || !"content".equals(uri.getScheme())) {
             toast("Open an EPUB through Android's document picker.");
+            if (!bookRequested) finishAndRemoveTask();
             return;
         }
+        bookRequested = true;
         final long generation = picker.beginBook();
         importer.execute(() -> {
             File temporary = null;
@@ -680,7 +715,9 @@ public class KobaltActivity extends QtActivity {
                 });
             } catch (Exception error) {
                 runOnUiThread(() -> {
-                    if (picker.current(generation) && !isDestroyed()) toast("Could not open EPUB: " + error.getMessage());
+                    if (!picker.current(generation) || isDestroyed()) return;
+                    toast("Could not open EPUB: " + error.getMessage());
+                    finishAndRemoveTask();
                 });
             } finally {
                 if (temporary != null) temporary.delete();

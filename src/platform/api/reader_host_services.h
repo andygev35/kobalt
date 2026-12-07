@@ -227,6 +227,12 @@ struct ReaderHostServices
     std::function<void(int page, int pages, bool finished, const QString &position)> bookClosed;
     // Optional durable handoff after a successful local checkpoint on app pause.
     std::function<void(const QJsonObject &)> deferKosync;
+    // Optional: a host that mirrors reading state into its own library, such as
+    // BOOX, learns the book's source key, display page and page count, and
+    // progress fraction after each local checkpoint. The host must return at
+    // once and do its own I/O off the GUI thread.
+    std::function<void(const QString &sourceKey, int page, int pages, double fraction)>
+            observeBookProgress;
     // Optional HTTP access for KOSync requests; tests replace it. Hosts leave
     // it empty, and the KOSync client then uses its own.
     std::function<std::unique_ptr<QNetworkAccessManager>()> kosyncHttp;

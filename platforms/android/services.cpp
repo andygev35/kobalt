@@ -119,6 +119,14 @@ ReaderHostServices readerHostServices()
                 QNativeInterface::QAndroidApplication::context().object(),
                 QJniObject::fromString(text).object<jstring>());
     };
+    result.observeBookProgress = [](const QString &key, int page, int pages, double fraction) {
+        QJniObject::callStaticMethod<void>(
+                "org/kobalt/android/BooxLibrary", "record",
+                "(Landroid/content/Context;Ljava/lang/String;IID)V",
+                QNativeInterface::QAndroidApplication::context().object(),
+                QJniObject::fromString(key).object<jstring>(), jint(page), jint(pages),
+                jdouble(fraction));
+    };
     result.suspended = [] { return QGuiApplication::applicationState() != Qt::ApplicationActive; };
     result.lightAvailable = [] { return lightAvailable(); };
     result.textScale = [] {

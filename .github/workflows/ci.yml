@@ -25,6 +25,10 @@ on:
         type: choice
         options: ['2', '1']
         default: '2'
+      android_only:
+        description: Skip the Kobo builds and build only Android
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -149,6 +153,7 @@ jobs:
 
   build-readers:
     needs: [validation, native-tests]
+    if: ${{ !inputs.android_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:

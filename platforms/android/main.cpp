@@ -293,39 +293,23 @@ public:
         });
         connect(&controller, &standalone::ReaderController::failed, this,
                 [this](const QString &error) {
-                    failedOpening = true;
+                    qWarning() << "Kobalt reader error:" << error;
                     android::setPageButtonsAvailable(false);
                     openingHandoff.stop();
-                    layout->setStackingMode(QStackedLayout::StackOne);
-                    applyLibraryTheme();
-                    setReadingMode(false);
-                    start->showLibraryError(error);
-                    layout->setCurrentWidget(start);
-                    syncPageButtons();
-                    qWarning() << "Kobalt reader error:" << error;
+                    closing = true;
+                    QNativeInterface::QAndroidApplication::runOnAndroidMainThread([error] {
+                        QNativeInterface::QAndroidApplication::context().callMethod<void>(
+                                "showError", QJniObject::fromString(error).object<jstring>());
+                    });
+                    QCoreApplication::quit();
                 });
-        connect(&controller, &standalone::ReaderController::closed, this, [this] {
-            android::setPageButtonsAvailable(false);
-            if (closing) {
-                android::activity("exitReader");
-                QCoreApplication::quit();
-                return;
-            }
-            openingHandoff.stop();
-            layout->setStackingMode(QStackedLayout::StackOne);
-            recordProgress();
-            applyLibraryTheme();
-            setReadingMode(false);
-            if (!failedOpening)
-                start->showLibrary();
-            libraryPreparedSize = {};
-            libraryWait.start();
-            libraryHandoff.start();
-        });
+        // Kobalt reads one book per launch: closing it leaves the app, as on Kobo.
+        connect(&controller, &standalone::ReaderController::closed, this, [this] { exitReader(); });
+        // There is no Library to show: start on the loading screen with the logo, and the
+        // book's cover once the reader has it.
+        showOpening();
         QTimer::singleShot(0, this, [this] {
             android::activity("readerReady");
-            if (store.index().settings.checkAtStart)
-                store.scan();
             syncPageButtons();
         });
     }
@@ -460,6 +444,22 @@ private:
         android::openLibraryBook(key, cachePath(key), book.size, book.modified, request);
     }
 
+    void exitReader()
+    {
+        closing = true;
+        android::setPageButtonsAvailable(false);
+        android::activity("exitReader");
+        QCoreApplication::quit();
+    }
+
+    void exitReader()
+    {
+        closing = true;
+        android::setPageButtonsAvailable(false);
+        android::activity("exitReader");
+        QCoreApplication::quit();
+    }
+
     void recordProgress()
     {
         if (openedKey.isEmpty())
@@ -483,8 +483,8 @@ private:
             return;
         recordProgress();
         if (path.isEmpty()) {
-            // The activity could not copy a library book; it said why.
-            start->showLibrary();
+            // The activity could not copy the book; it said why.
+            exitReader();
             return;
         }
         const bool openingPrepared = !selection.key.isEmpty();
