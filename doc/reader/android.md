@@ -1,5 +1,16 @@
 # Android standalone reader
 
+> [!NOTE]
+> This fork's Android build targets one device: the **Boox Go 7 (BW) Gen 2** on Boox OS 4.3.1. It is the only device tested. Other Android devices should open and read books, but the Boox integration below applies only to Boox (Onyx) hardware.
+
+## Boox Go 7 (BW) Gen 2
+
+- **Stock library progress:** while you read, Kobalt updates the book's row in the Boox library (`lastAccess`, `progress` as page/pages, and reading status). The stock library then shows the book as Reading with the correct percentage, and Finished near the end.
+- **Sleep screen:** the stock firmware builds its "currently reading" sleep screen from the same library data, so the cover of the book you are reading appears there. Kobalt sends no screensaver broadcast.
+- **How the book is matched:** Kobalt copies imported books into private storage, so it finds the library row by the original file name. If more than one library file has that name, or the book is not in the Boox library, it skips the update.
+- Updates run on a background thread and never block page turns. On non-Boox devices the integration does nothing.
+- It reads Boox's content provider, which is not a public API, so a firmware update may change its behavior.
+
 Reading time pauses when Android puts the app to sleep or it becomes inactive. It resumes when the app is active and the reading page is visible. A book that finishes opening in the background does not start counting time until the app becomes active.
 
 - Debug builds appear as Kobalt on the home screen. They use a separate app ID from releases and add `-debug` to the displayed version. Both apps can be installed together. Each keeps its own books, settings and reading progress.

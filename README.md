@@ -4,6 +4,9 @@
 
 **Kobalt is an EPUB reader with a Qt reading interface. Its rendering engine is [Blaze](doc/engines.md), Kobalt’s fork of CREngine, which is optimized for low-power, single core ARM chips.**
 
+> [!NOTE]
+> **This fork (`platform/boox-go-7`) is built for the Boox Go 7 (BW) Gen 2 running Boox OS 4.3.1, the only device it has been tested on.** On Android it is a reader only, with no built-in library. It writes reading progress into the Boox stock library and keeps the "currently reading" book cover as the sleep screen. See [Android standalone reader](doc/reader/android.md#boox-go-7-bw-gen-2). Other Android and Boox devices may work but are untested. The rest of this README describes upstream Kobalt.
+
 The reader UI is its own thing, and it comes with a library organization option for platforms where integration with existing library features isn't possible. On Android, for example, it runs as a standalone app, and on Kobo it runs somewhat integrated into Kobo's own OS.
 
 ### Which platforms are currently supported?
